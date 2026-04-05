@@ -1,0 +1,7 @@
+ID,Name,Weight,Value,Type
+ITEM001,Gold Bar,10,100,Treasure
+ITEM002,Diamond,3,50,Treasure
+ITEM003,Ruby,3,50,Treasure
+ITEM004,Sapphire,3,50,Treasure
+ITEM005,Emerald,3,50,Treasure
+ITEM006,Small Gem,1,15,Treasure
