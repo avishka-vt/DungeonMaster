@@ -5,12 +5,14 @@
 #include <vector>
 #include <chrono>
 
+using namespace std;
+
 struct Item {
-    std::string id;
-    std::string name;
+    string id;
+    string name;
     int weight;
     int value;
-    std::string type;
+    string type;
 };
 
 struct Result {
@@ -18,28 +20,28 @@ struct Result {
     int totalWeight = 0;
     double timeMs = 0.0;
     long memoryBytes = 0;
-    std::vector<Item> selectedItems;
-    std::string strategy = "";
+    vector<Item> selectedItems;
+    string strategy = "";
 };
 
 class GameState {
 public:
-    std::vector<Item> availableLoot;
-    std::vector<std::vector<char>> dungeonMap;
+    vector<Item> availableLoot;
+    vector<vector<char>> dungeonMap;
     int playerCapacity;
     int playerX, playerY;
-    int endX, endY;  // ← ADD THESE TWO LINES
+    int endX, endY; 
     
     GameState() : playerCapacity(20), playerX(0), playerY(0), endX(0), endY(0) {}
 };
 
 class Timer {
-    std::chrono::high_resolution_clock::time_point start, end;
+    chrono::high_resolution_clock::time_point start, end;
 public:
-    void startTimer() { start = std::chrono::high_resolution_clock::now(); }
-    void stopTimer() { end = std::chrono::high_resolution_clock::now(); }
+    void startTimer() { start = chrono::high_resolution_clock::now(); }
+    void stopTimer() { end = chrono::high_resolution_clock::now(); }
     double getElapsedMs() {
-        return std::chrono::duration_cast<std::chrono::microseconds>(end - start).count() / 1000.0;
+        return chrono::duration_cast<chrono::microseconds>(end - start).count() / 1000.0;
     }
 };
 

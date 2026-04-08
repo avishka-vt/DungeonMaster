@@ -40,3 +40,9 @@ int main() {
     
     return 0;
 }
+
+
+/*  to run: 
+del *.exe
+g++ -std=c++17 -o DungeonMaster.exe src/main.cpp
+DungeonMaster.exe */
