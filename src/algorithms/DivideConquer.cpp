@@ -6,6 +6,17 @@
 
 using namespace std;
 
+// cordinates
+// X : Start Row Index    (Vertical axis, 0 at top)
+// Y : Start Column Index (Horizontal axis, 0 at left)
+// W : Width              (Number of columns, horizontal extent)
+// H : Height             (Number of rows, vertical extent)
+// 
+// Map Access   : state.dungeonMap[ROW][COL]  →  state.dungeonMap[x][y]
+// Row Bounds   : [X, X + H)
+// Col Bounds   : [Y, Y + W)
+// Interior     : [X+1, X+H-1) × [Y+1, Y+W-1)
+
 struct Room {
   int x, y, w, h;
 };
@@ -15,7 +26,7 @@ private:
   static void partition(vector<Room> &rooms, int x, int y, int w, int h,
                         int depth) {
 
-    //  HARDER SETTINGS
+    
     if (w <= 3 || h <= 3 || depth >= 6) {
       if (w > 2 && h > 2) {
         rooms.push_back({x, y, w, h});
@@ -40,7 +51,7 @@ private:
     }
   }
 
-  //  ZIG-ZAG CORRIDOR (Harder)
+  //  ZIG-ZAG CORRIDOR
   static void connectRooms(vector<vector<char>> &map, const Room &r1,
                            const Room &r2) {
     int row1 = r1.x + r1.h / 2;
