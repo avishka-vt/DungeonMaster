@@ -39,5 +39,5 @@ void assignLoot(GameState &state) {
     state.dungeonMap[x][y] = '.';
   }
 
-  cout << "\n[INFO] '*' marks rooms with treasure\n";
+  cout << "\n[INFO] '.' marks rooms with treasure\n";
 }
