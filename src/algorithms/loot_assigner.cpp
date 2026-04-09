@@ -13,7 +13,7 @@ void assignLoot(GameState &state) {
   //  Seed random (IMPORTANT → only once ideally in main, but ok here)
   srand(time(0));
 
-  cout << "\n[DEBUG] Random loot assignment using rand():\n";
+  //cout << "\n[DEBUG] Random loot assignment using rand():\n";
 
   //  Loop through all items
   for (int k = 0; k < state.availableLoot.size(); k++) {
