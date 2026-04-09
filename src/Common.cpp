@@ -4,14 +4,16 @@
 #include <string>
 #include <vector>
 #include <chrono>
-using namespace std; 
 
 struct Item {
-    string id;
-    string name;
+    std::string id;
+    std::string name;
     int weight;
     int value;
-    string type;
+    std::string type;
+    int roomX;  // Position where item is placed
+    int roomY;
+    bool collected;  // Track if item has been picked up
 };
 
 struct Result {
@@ -19,38 +21,46 @@ struct Result {
     int totalWeight = 0;
     double timeMs = 0.0;
     long memoryBytes = 0;
-    vector<Item> selectedItems;
-    string strategy = "";
+    std::vector<Item> selectedItems;
+    std::string strategy = "";
 };
 
 class GameState {
 public:
-    vector<Item> availableLoot;
-    vector<vector<char>> dungeonMap;
+    std::vector<Item> availableLoot;      // All items in the game
+    std::vector<Item> inventory;           //  Player's collected items
+    std::vector<std::vector<char>> dungeonMap;
+    
     int playerCapacity;
     int playerX, playerY;
-    int endX, endY;  
+    int endX, endY;
     
-    GameState() { 
-        playerCapacity=20; 
-        playerX=0; 
-        playerY=0; 
+    // Level tracking
+    int currentLevel;
+    int targetProfit;
+    int currentProfit;
+    int itemsCollected;
+    
+    GameState() {
+        playerCapacity=50;
+        playerX=1; 
+        playerY=1; 
         endX=0; 
         endY=0;
+        currentLevel=1;
+        targetProfit=0;
+        currentProfit=0;
+        itemsCollected=0;
     }
 };
 
 class Timer {
-    chrono::high_resolution_clock::time_point start, end;
+    std::chrono::high_resolution_clock::time_point start, end;
 public:
-    void startTimer() { 
-        start = chrono::high_resolution_clock::now(); 
-    }
-    void stopTimer() { 
-        end = chrono::high_resolution_clock::now(); 
-    }
+    void startTimer() { start = std::chrono::high_resolution_clock::now(); }
+    void stopTimer() { end = std::chrono::high_resolution_clock::now(); }
     double getElapsedMs() {
-        return chrono::duration_cast<chrono::microseconds>(end - start).count() / 1000.0;
+        return std::chrono::duration_cast<std::chrono::microseconds>(end - start).count() / 1000.0;
     }
 };
 
