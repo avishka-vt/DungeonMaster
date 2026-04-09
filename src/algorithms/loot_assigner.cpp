@@ -10,35 +10,11 @@ void assignLoot(GameState &state) {
     int rows = state.dungeonMap.size();
     int cols = state.dungeonMap[0].size();
 
-<<<<<<< HEAD
     // Seed random only once
     static bool seeded = false;
     if (!seeded) {
         srand(time(0));
         seeded = true;
-=======
-  int rows = state.dungeonMap.size();
-  int cols = state.dungeonMap[0].size();
-
-  //  Seed random (IMPORTANT → only once ideally in main, but ok here)
-  srand(time(0));
-
-  //cout << "\n[DEBUG] Random loot assignment using rand():\n";
-
-  //  Loop through all items
-  for (int k = 0; k < state.availableLoot.size(); k++) {
-
-    int x, y;
-
-    //  Keep picking random position until it's empty
-    while (true) {
-      x = rand() % rows;
-      y = rand() % cols;
-
-      if (state.dungeonMap[x][y] == ' ') {
-        break;
-      }
->>>>>>> fd88dc4e58b6368fae7e70f5c8213823882d1c58
     }
 
     cout << "\n[INFO] Assigning random loot to rooms..." << endl;
