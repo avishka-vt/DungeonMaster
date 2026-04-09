@@ -14,6 +14,7 @@
 #include "algorithms/Greedy.cpp"
 #include "algorithms/DynamicProgramming.cpp"
 #include "algorithms/Backtracking.cpp"
+#include "algorithms/loot_assigner.cpp"
 
 #include "utils/FileIO.cpp"
 #include "utils/Printer.cpp"
@@ -32,8 +33,6 @@ int main() {
     FileIO::loadItems("data/items.csv", state.availableLoot);
     
     
-    cout << " Loaded map: " << state.dungeonMap.size() << "x" 
-              << (state.dungeonMap.size() > 0 ? state.dungeonMap[0].size() : 0) << endl;
     
     Menu menu(state);
     menu.run();
