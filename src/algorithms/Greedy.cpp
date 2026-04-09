@@ -1,7 +1,8 @@
-#include "../Common.cpp"  // ← ADD THIS
+#include "../Common.cpp"
 #include <algorithm>
+#include <vector>
 #include <iostream>
-using namespace std; 
+using namespace std;
 
 class Greedy {
 public:
@@ -10,33 +11,50 @@ public:
         timer.startTimer();
         
         Result result;
-        result.strategy = "Greedy";
+        result.strategy = "Greedy (Fractional)";
         result.totalValue = 0;
         result.totalWeight = 0;
         result.memoryBytes = state.availableLoot.size() * sizeof(Item);
         
-        vector<Item> solution;
-        vector<Item> a = state.availableLoot;
-        int n = a.size();
+        vector<Item> items = state.availableLoot;
         
-        sort(a.begin(), a.end(), [](const Item& x1, const Item& x2) {
-            double r1 = (double)x1.value / x1.weight;
-            double r2 = (double)x2.value / x2.weight;
-            return r1 > r2;
+       
+        sort(items.begin(), items.end(), [](const Item& a, const Item& b) {
+            return (double)a.value / a.weight > (double)b.value / b.weight;
         });
         
-        for (int i = 0; i < n; i++) {
-            Item x = a[i];
-            bool feasible = (result.totalWeight + x.weight <= state.playerCapacity);
+        int remainingCapacity = state.playerCapacity;
+        
+        for (const auto& item : items) {
+            if (remainingCapacity == 0) 
+            break;
             
-            if (feasible) {
-                solution.push_back(x);
-                result.totalValue += x.value;
-                result.totalWeight += x.weight;
+          
+            if (item.weight <= remainingCapacity) {
+                result.selectedItems.push_back(item);
+                result.totalWeight += item.weight;
+                result.totalValue += item.value;
+                remainingCapacity -= item.weight;
+            }
+            else {
+               
+                double fraction = (double)remainingCapacity / item.weight;
+                
+                result.totalValue += item.value * fraction;
+                result.totalWeight += remainingCapacity;
+                
+               
+                Item partial = item;
+                partial.weight = remainingCapacity;
+                partial.value = item.value * fraction;
+                partial.name += " (partial)";
+                
+                result.selectedItems.push_back(partial);
+                
+                remainingCapacity = 0;
             }
         }
         
-        result.selectedItems = solution;
         timer.stopTimer();
         result.timeMs = timer.getElapsedMs();
         

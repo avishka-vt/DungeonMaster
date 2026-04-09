@@ -3,12 +3,10 @@
 #include <iostream>
 #include <string>
 
+using namespace std; 
 class Backtracking {
 private:
-    static bool solveUtil(std::vector<std::vector<char>>& maze, 
-                          int x, int y, int endX, int endY,
-                          std::vector<std::vector<bool>>& visited,
-                          std::vector<std::pair<int,int>>& path) {
+    static bool solveUtil(vector<vector<char>>& maze, int x, int y, int endX, int endY, vector<vector<bool>>& visited, vector<pair<int,int>>& path) {
         int rows = maze.size();
         int cols = maze[0].size();
         
@@ -46,7 +44,7 @@ public:
         result.memoryBytes = state.dungeonMap.size() * state.dungeonMap[0].size() * sizeof(bool);
         
         if (state.dungeonMap.size() == 0) {
-            std::cout << "[Error] No map generated! Use Option 1 first." << std::endl;
+            cout << "[Error] No map generated! Use Option 1 first." << endl;
             timer.stopTimer();
             result.timeMs = timer.getElapsedMs();
             return result;
@@ -59,8 +57,8 @@ public:
         int endX = state.endX;
         int endY = state.endY;
         
-        std::vector<std::vector<bool>> visited(rows, std::vector<bool>(cols, false));
-        std::vector<std::pair<int,int>> path;
+        vector<vector<bool>> visited(rows, vector<bool>(cols, false));
+        vector<pair<int,int>> path;
         
         bool found = solveUtil(state.dungeonMap, startX, startY, endX, endY, visited, path);
         
@@ -69,12 +67,12 @@ public:
         result.totalValue = found ? 1 : 0;
         
         if (found) {
-            std::cout << "\n[OK] Path Found!" << std::endl;
-            std::cout << "[Stats] Total Steps: " << path.size() << std::endl;
+            cout << "\n[OK] Path Found!" << endl;
+            cout << "[Stats] Total Steps: " << path.size() << endl;
             
             // Print full path in clean format
-            std::cout << "\n[Path Coordinates]:" << std::endl;
-            std::cout << "Start: (" << path[0].first << ", " << path[0].second << ")" << std::endl;
+            cout << "\n[Path Coordinates]:" << endl;
+            cout << "Start: (" << path[0].first << ", " << path[0].second << ")" << endl;
             
             // Show path in chunks of 10 for readability
             int chunkSize = 10;
@@ -82,20 +80,20 @@ public:
             
             for (int chunk = 0; chunk < totalChunks; chunk++) {
                 int start = chunk * chunkSize;
-                int end = std::min((int)path.size(), start + chunkSize);
+                int end = min((int)path.size(), start + chunkSize);
                 
-                std::cout << "  ";
+                cout << "  ";
                 for (int i = start; i < end; i++) {
-                    std::cout << "(" << path[i].first << "," << path[i].second << ")";
-                    if (i < end - 1) std::cout << " -> ";
+                    cout << "(" << path[i].first << "," << path[i].second << ")";
+                    if (i < end - 1) cout << " -> ";
                 }
-                std::cout << std::endl;
+                cout << endl;
             }
             
-            std::cout << "End: (" << path.back().first << ", " << path.back().second << ")" << std::endl;
+            cout << "End: (" << path.back().first << ", " << path.back().second << ")" << endl;
             
         } else {
-            std::cout << "\n[Error] No Path Found!" << std::endl;
+            cout << "\n[Error] No Path Found!" << endl;
         }
         
         return result;

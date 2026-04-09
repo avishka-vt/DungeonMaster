@@ -4,8 +4,7 @@
 #include <string>
 #include <vector>
 #include <chrono>
-
-using namespace std;
+using namespace std; 
 
 struct Item {
     string id;
@@ -30,16 +29,26 @@ public:
     vector<vector<char>> dungeonMap;
     int playerCapacity;
     int playerX, playerY;
-    int endX, endY; 
+    int endX, endY;  
     
-    GameState() : playerCapacity(20), playerX(0), playerY(0), endX(0), endY(0) {}
+    GameState() { 
+        playerCapacity=20; 
+        playerX=0; 
+        playerY=0; 
+        endX=0; 
+        endY=0;
+    }
 };
 
 class Timer {
     chrono::high_resolution_clock::time_point start, end;
 public:
-    void startTimer() { start = chrono::high_resolution_clock::now(); }
-    void stopTimer() { end = chrono::high_resolution_clock::now(); }
+    void startTimer() { 
+        start = chrono::high_resolution_clock::now(); 
+    }
+    void stopTimer() { 
+        end = chrono::high_resolution_clock::now(); 
+    }
     double getElapsedMs() {
         return chrono::duration_cast<chrono::microseconds>(end - start).count() / 1000.0;
     }

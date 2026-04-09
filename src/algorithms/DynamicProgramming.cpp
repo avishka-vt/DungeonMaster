@@ -17,7 +17,7 @@ public:
         int n = state.availableLoot.size();
         int C = state.playerCapacity;
         
-        ::vector<::vector<int>> B(n + 1, ::vector<int>(C + 1, 0));
+        vector<vector<int>> B(n + 1, vector<int>(C + 1, 0));
         
         for (int w = 0; w <= C; w++) {
             B[0][w] = 0;

@@ -8,25 +8,11 @@ using namespace std;
 class Printer {
 public:
     static void printMap(const vector<vector<char>>& map) {
-        if (map.empty()) { 
-            cout << "[Error] No map" << endl; 
-            return; 
-        }
+        if (map.empty()) { cout << "[Error] No map" << endl; return; }
         cout << endl;
-        cout << "+"; 
-        for (size_t i = 0; i < map[0].size(); i++) 
-            cout << "-"; 
-        cout << "+" << endl;
-        for (const auto& row : map) { 
-            cout << "|"; 
-            for (char c : row) 
-                cout << c; 
-            cout << "|" << endl; 
-        }
-        cout << "+"; 
-        for (size_t i = 0; i < map[0].size(); i++) 
-            cout << "-"; 
-        cout << "+" << endl;
+        cout << "+"; for (size_t i = 0; i < map[0].size(); i++) cout << "-"; cout << "+" << endl;
+        for (const auto& row : map) { cout << "|"; for (char c : row) cout << c; cout << "|" << endl; }
+        cout << "+"; for (size_t i = 0; i < map[0].size(); i++) cout << "-"; cout << "+" << endl;
         cout.flush();
     }
     
