@@ -10,34 +10,27 @@ void assignLoot(GameState &state) {
     int rows = state.dungeonMap.size();
     int cols = state.dungeonMap[0].size();
 
-    // Seed random only once
     static bool seeded = false;
-    if (!seeded) {
-        srand(time(0));
-        seeded = true;
-    }
+    if (!seeded) { srand(time(0)); seeded = true; }
 
     cout << "\n[INFO] Assigning random loot to rooms..." << endl;
 
     int totalLootValue = 0;
     int totalLootWeight = 0;
+    int placedCount = 0;
 
-    // Loop through all items
     for (int k = 0; k < state.availableLoot.size(); k++) {
         int x, y;
         int attempts = 0;
-        const int maxAttempts = 1000;
+        const int maxAttempts = 2000;
 
-        // Keep picking random position until it's a floor tile
         while (attempts < maxAttempts) {
-            x = rand() % rows;
-            y = rand() % cols;
+            x = 1 + rand() % (rows - 2);
+            y = 1 + rand() % (cols - 2);
 
-            // Check if position is valid (floor, not start, not end)
-            if (state.dungeonMap[x][y] == '.' || state.dungeonMap[x][y] == ' ') {
-                if (!((x == 1 && y == 1) || (x == state.endX && y == state.endY))) {
-                    break;
-                }
+            if ((state.dungeonMap[x][y] == '.' || state.dungeonMap[x][y] == ' ') &&
+                !((x == 1 && y == 1) || (x == state.endX && y == state.endY))) {
+                break;
             }
             attempts++;
         }
@@ -47,57 +40,68 @@ void assignLoot(GameState &state) {
             continue;
         }
 
-        // Update the item with its position (vector-based, no hashing)
         state.availableLoot[k].roomX = x;
         state.availableLoot[k].roomY = y;
         state.availableLoot[k].collected = false;
-        
-        // Mark on map with special character (1-9 for visibility)
-        char lootMarker = '1' + (k % 9);
+
+        char lootMarker;
+        if (k < 9) lootMarker = '1' + k;
+        else lootMarker = 'A' + (k - 9);
+
         state.dungeonMap[x][y] = lootMarker;
+        placedCount++;
 
         totalLootValue += state.availableLoot[k].value;
         totalLootWeight += state.availableLoot[k].weight;
 
-        cout << "  Room (" << x << "," << y << ") -> " << state.availableLoot[k].name 
+        cout << "  [" << lootMarker << "] Room (" << x << "," << y << ") -> "
+             << state.availableLoot[k].name
              << " [W:" << state.availableLoot[k].weight << ", V:" << state.availableLoot[k].value << "]" << endl;
     }
 
-    // CRITICAL: Ensure total loot weight > player capacity
-    if (totalLootWeight <= state.playerCapacity) {
+    if (totalLootWeight <= state.playerCapacity && placedCount > 0) {
         cout << "\n[INFO] Adjusting loot to ensure capacity constraint..." << endl;
         int extraWeightNeeded = state.playerCapacity - totalLootWeight + 10;
-        
-        // Add dummy heavy items
+
         for (int i = 0; i < extraWeightNeeded / 5; i++) {
             Item heavyItem;
             heavyItem.id = "HEAVY_" + to_string(i);
-            heavyItem.name = "Heavy Chest " + to_string(i+1);
+            heavyItem.name = "Heavy Chest " + to_string(i + 1);
             heavyItem.weight = 5;
             heavyItem.value = 10;
             heavyItem.type = "Junk";
             heavyItem.collected = false;
-            
-            int x = rand() % (rows - 2) + 1;
-            int y = rand() % (cols - 2) + 1;
-            
-            if (state.dungeonMap[x][y] == '.' || state.dungeonMap[x][y] == ' ') {
+
+            int x = 1 + rand() % (rows - 2);
+            int y = 1 + rand() % (cols - 2);
+
+            if ((state.dungeonMap[x][y] == '.' || state.dungeonMap[x][y] == ' ') &&
+                !((x == 1 && y == 1) || (x == state.endX && y == state.endY))) {
+
                 heavyItem.roomX = x;
                 heavyItem.roomY = y;
+
+                int itemIndex = state.availableLoot.size();
+                char lootMarker = (itemIndex < 9) ? ('1' + itemIndex) : ('A' + (itemIndex - 9));
+
                 state.availableLoot.push_back(heavyItem);
-                state.dungeonMap[x][y] = 'H';
+                state.dungeonMap[x][y] = lootMarker;
                 totalLootWeight += 5;
+                placedCount++;
+
+                cout << "  [" << lootMarker << "] Room (" << x << "," << y << ") -> "
+                     << heavyItem.name << " [HEAVY]" << endl;
             }
         }
     }
 
-    // Set target profit (70% of total loot value)
-    state.targetProfit = static_cast<int>(totalLootValue * 0.7);
-    
-    cout << "\n[INFO] Total Loot Value: " << totalLootValue << " gold" << endl;
+    state.targetProfit = static_cast<int>(totalLootValue * 0.5);
+
+    cout << "\n[INFO] Placed " << placedCount << " items" << endl;
+    cout << "[INFO] Total Loot Value: " << totalLootValue << " gold" << endl;
     cout << "[INFO] Total Loot Weight: " << totalLootWeight << " kg" << endl;
     cout << "[INFO] Player Capacity: " << state.playerCapacity << " kg" << endl;
     cout << "[INFO] Target Profit: " << state.targetProfit << " gold" << endl;
     cout << "[WARNING] Cannot collect all items - choose wisely!" << endl;
-    cout << "\n[INFO] Map markers: '1'-'9' = loot, 'H' = heavy item" << endl;
+    cout << "\n[INFO] Markers: '1'-'9' = items 1-9, 'A'-'Z' = items 10+" << endl;
 }

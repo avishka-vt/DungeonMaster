@@ -6,6 +6,7 @@
 #include <sstream>
 #include <iomanip>
 #include <algorithm>
+#include <queue>
 
 
 #include "Common.cpp"
@@ -29,7 +30,7 @@ int main() {
     
     FileIO::loadItems("data/items.csv", state.availableLoot);
     
-    cout << "[OK] Loaded " << state.availableLoot.size() << " items" << endl;
+    
     
     Menu menu(state);
     menu.run();

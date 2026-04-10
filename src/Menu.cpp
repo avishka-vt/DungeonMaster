@@ -230,7 +230,7 @@ public:
 
     void handlePlay() {
         cout << "\n--- Play Maze ---" << endl;
-        cout << "[INFO] Collect loot (1-9, H), reach exit 'E' with target profit!" << endl;
+        cout << "[INFO] Collect loot (1-9, A-Z), reach exit 'E' with target profit!" << endl;
         cout << "[INFO] Target: " << state.targetProfit << " gold" << endl;
         cout << "[INFO] You CANNOT collect all items - capacity is limited!" << endl;
         cout << "Press Enter to continue...";
@@ -320,17 +320,15 @@ public:
                 char cell = state.dungeonMap[newX][newY];
                 
                 if (cell != '#') {
-                    // Move player FIRST
+                    // Move player
                     x = newX;
                     y = newY;
                     state.playerX = x;
                     state.playerY = y;
                     
-                    // THEN collect loot at NEW position
-                    if (cell >= '1' && cell <= '9') {
+                    // Check for loot markers (numbers 1-9 AND letters A-Z)
+                    if ((cell >= '1' && cell <= '9') || (cell >= 'A' && cell <= 'Z')) {
                         collectLootAt(x, y, cell);
-                    } else if (cell == 'H') {
-                        collectLootAt(x, y, 'H');
                     }
                 } else {
                     cout << "[Error] Can't move into wall!" << endl;

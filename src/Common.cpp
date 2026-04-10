@@ -42,7 +42,7 @@ public:
     int itemsCollected;
     
     GameState() {
-        playerCapacity=50;
+        playerCapacity=40;
         playerX=1; 
         playerY=1; 
         endX=0; 
