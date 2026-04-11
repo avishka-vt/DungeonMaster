@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 #include <chrono>
+#include <unordered_map>
 
 struct Item {
     std::string id;
@@ -11,9 +12,8 @@ struct Item {
     int weight;
     int value;
     std::string type;
-    int roomX;  // Position where item is placed
-    int roomY;
-    bool collected;  // Track if item has been picked up
+    int roomX, roomY;
+    bool collected;
 };
 
 struct Result {
@@ -22,36 +22,33 @@ struct Result {
     double timeMs = 0.0;
     long memoryBytes = 0;
     std::vector<Item> selectedItems;
+    std::vector<std::pair<int,int>> path;
     std::string strategy = "";
+    std::unordered_map<std::string, double> collectAmounts; // itemId -> exact weight to collect
 };
 
 class GameState {
 public:
-    std::vector<Item> availableLoot;      // All items in the game
-    std::vector<Item> inventory;           //  Player's collected items
+    std::vector<Item> availableLoot;
+    std::unordered_map<std::string, Item> inventory;
     std::vector<std::vector<char>> dungeonMap;
     
     int playerCapacity;
     int playerX, playerY;
     int endX, endY;
     
-    // Level tracking
     int currentLevel;
     int targetProfit;
-    int currentProfit;
     int itemsCollected;
+    int hintPenalty = 0;
     
-    GameState() {
-        playerCapacity=40;
-        playerX=1; 
-        playerY=1; 
-        endX=0; 
-        endY=0;
-        currentLevel=1;
-        targetProfit=0;
-        currentProfit=0;
-        itemsCollected=0;
-    }
+    bool isFractionalMode = false;
+    std::unordered_map<std::string, double> fractionalAmounts; // itemId -> amount to collect
+    std::vector<std::pair<int,int>> activeHintPath; // ✅ Stores coordinates of active red path
+    
+    GameState() : playerCapacity(50), playerX(1), playerY(1), 
+                  endX(0), endY(0), currentLevel(1), 
+                  targetProfit(0), itemsCollected(0), hintPenalty(0) {}
 };
 
 class Timer {
@@ -64,4 +61,4 @@ public:
     }
 };
 
-#endif
+#endif // COMMON_CPP

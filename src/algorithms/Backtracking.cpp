@@ -1,101 +1,86 @@
+#ifndef BACKTRACKING_CPP
+#define BACKTRACKING_CPP
+
 #include "../Common.cpp"
 #include <vector>
 #include <iostream>
-#include <string>
 
-using namespace std; 
 class Backtracking {
 private:
-    static bool solveUtil(vector<vector<char>>& maze, int x, int y, int endX, int endY, vector<vector<bool>>& visited, vector<pair<int,int>>& path) {
-        int rows = maze.size();
-        int cols = maze[0].size();
-        
-        if (x < 0 || x >= rows || y < 0 || y >= cols) return false;
-        if (maze[x][y] == '#' || visited[x][y]) return false;
+    static bool solveUtil(const std::vector<std::vector<char>>& maze, int x, int y, int tx, int ty,
+                          std::vector<std::vector<bool>>& vis, std::vector<std::pair<int,int>>& path) {
+        int R = maze.size(), C = maze[0].size();
+        if (x<0 || x>=R || y<0 || y>=C || maze[x][y]=='#' || vis[x][y]) return false;
         
         path.push_back({x, y});
+        if (x==tx && y==ty) return true;
         
-        if (x == endX && y == endY) return true;
+        vis[x][y] = true;
+        int dx[] = {0, 1, 0, -1}, dy[] = {1, 0, -1, 0};
         
-        visited[x][y] = true;
-        
-        int dx[] = {0, 1, 0, -1};
-        int dy[] = {1, 0, -1, 0};
-        
-        for (int i = 0; i < 4; i++) {
-            if (solveUtil(maze, x + dx[i], y + dy[i], endX, endY, visited, path)) {
-                return true;
-            }
+        for(int i=0; i<4; i++) {
+            if(solveUtil(maze, x+dx[i], y+dy[i], tx, ty, vis, path)) return true;
         }
         
-        path.pop_back();
-        visited[x][y] = false;
+        path.pop_back(); 
+        vis[x][y]=false; 
         return false;
     }
-    
+
 public:
-    static Result solveMaze(GameState& state) {
-        Timer timer;
-        timer.startTimer();
+    static Result solveMaze(const GameState& state) {
+        Timer timer; timer.startTimer();
+        Result res; res.strategy = "Backtracking";
+        int R = state.dungeonMap.size(), C = state.dungeonMap[0].size();
+        std::vector<std::vector<bool>> vis(R, std::vector<bool>(C, false));
         
-        Result result;
-        result.strategy = "Backtracking";
-        result.totalValue = 0;
-        result.memoryBytes = state.dungeonMap.size() * state.dungeonMap[0].size() * sizeof(bool);
+        solveUtil(state.dungeonMap, state.playerX, state.playerY, state.endX, state.endY, vis, res.path);
         
-        if (state.dungeonMap.size() == 0) {
-            cout << "[Error] No map generated! Use Option 1 first." << endl;
-            timer.stopTimer();
-            result.timeMs = timer.getElapsedMs();
-            return result;
-        }
+        timer.stopTimer(); res.timeMs = timer.getElapsedMs();
+        res.totalValue = (res.path.size() > 0) ? 1 : 0;
+        return res;
+    }
+
+    static Result solveTo(const GameState& state, int tx, int ty) {
+        Timer timer; timer.startTimer();
+        Result res; res.strategy = "Pathfinding";
+        int R = state.dungeonMap.size(), C = state.dungeonMap[0].size();
+        std::vector<std::vector<bool>> vis(R, std::vector<bool>(C, false));
         
-        int rows = state.dungeonMap.size();
-        int cols = state.dungeonMap[0].size();
+        solveUtil(state.dungeonMap, state.playerX, state.playerY, tx, ty, vis, res.path);
         
-        int startX = 1, startY = 1;
-        int endX = state.endX;
-        int endY = state.endY;
-        
-        vector<vector<bool>> visited(rows, vector<bool>(cols, false));
-        vector<pair<int,int>> path;
-        
-        bool found = solveUtil(state.dungeonMap, startX, startY, endX, endY, visited, path);
-        
-        timer.stopTimer();
-        result.timeMs = timer.getElapsedMs();
-        result.totalValue = found ? 1 : 0;
-        
-        if (found) {
-            cout << "\n[OK] Path Found!" << endl;
-            cout << "[Stats] Total Steps: " << path.size() << endl;
+        timer.stopTimer(); res.timeMs = timer.getElapsedMs();
+        res.totalValue = (res.path.size() > 0) ? 1 : 0;
+        return res;
+    }
+
+    static Result solveMultiWaypoint(const GameState& state, const std::vector<std::pair<int,int>>& waypoints) {
+        Timer timer; timer.startTimer();
+        Result res; res.strategy = "Multi-Waypoint Path";
+        std::vector<std::pair<int,int>> fullPath;
+        int currX = state.playerX, currY = state.playerY;
+        int R = state.dungeonMap.size(), C = state.dungeonMap[0].size();
+
+        for (const auto& wp : waypoints) {
+            std::vector<std::vector<bool>> vis(R, std::vector<bool>(C, false));
+            std::vector<std::pair<int,int>> segment;
+            solveUtil(state.dungeonMap, currX, currY, wp.first, wp.second, vis, segment);
             
-            // Print full path in clean format
-            cout << "\n[Path Coordinates]:" << endl;
-            cout << "Start: (" << path[0].first << ", " << path[0].second << ")" << endl;
-            
-            // Show path in chunks of 10 for readability
-            int chunkSize = 10;
-            int totalChunks = (path.size() + chunkSize - 1) / chunkSize;
-            
-            for (int chunk = 0; chunk < totalChunks; chunk++) {
-                int start = chunk * chunkSize;
-                int end = min((int)path.size(), start + chunkSize);
-                
-                cout << "  ";
-                for (int i = start; i < end; i++) {
-                    cout << "(" << path[i].first << "," << path[i].second << ")";
-                    if (i < end - 1) cout << " -> ";
-                }
-                cout << endl;
+            if (segment.empty() && !(currX == wp.first && currY == wp.second)) {
+                res.totalValue = 0; return res;
             }
-            
-            cout << "End: (" << path.back().first << ", " << path.back().second << ")" << endl;
-            
-        } else {
-            cout << "\n[Error] No Path Found!" << endl;
+            for (size_t i = 0; i < segment.size(); i++) {
+                if (i == 0 && !fullPath.empty()) continue;
+                fullPath.push_back(segment[i]);
+            }
+            currX = wp.first; currY = wp.second;
         }
         
-        return result;
+        res.path = fullPath;
+        res.totalValue = (res.path.size() > 0) ? 1 : 0;
+        timer.stopTimer(); res.timeMs = timer.getElapsedMs();
+        return res;
     }
 };
+
+#endif // BACKTRACKING_CPP

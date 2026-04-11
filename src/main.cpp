@@ -1,25 +1,20 @@
 #include <iostream>
 #include <vector>
 #include <string>
-#include <chrono>
-#include <fstream>
-#include <sstream>
-#include <iomanip>
 #include <algorithm>
-#include <queue>
-
-
 #include "Common.cpp"
-#include "algorithms/DivideConquer.cpp"
+
+#include "algorithms/Hashing.cpp"
+#include "algorithms/DivideConquer.cpp" // ✅ Included here ONCE
 #include "algorithms/Greedy.cpp"
 #include "algorithms/DynamicProgramming.cpp"
 #include "algorithms/Backtracking.cpp"
 #include "algorithms/loot_assigner.cpp"
 #include "utils/FileIO.cpp"
 #include "utils/Printer.cpp"
-#include "Menu.cpp"
+#include "Menu.cpp" // ✅ Included LAST, uses classes defined above
 
-using namespace std; 
+using namespace std;
 
 int main() {
     cout << "========================================" << endl;
@@ -27,14 +22,10 @@ int main() {
     cout << "========================================" << endl;
     
     GameState state;
-    
     FileIO::loadItems("data/items.csv", state.availableLoot);
-    
-    
     
     Menu menu(state);
     menu.run();
-    
     return 0;
 }
 
